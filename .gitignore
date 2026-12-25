@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Secrets and personal files: never in this public repository
+.env
+.env.*
+*.pem
+*.key
+*.encvkey
+*.enc
+*.local.json
+
+# Backups (git already keeps the history)
+_backup*/
