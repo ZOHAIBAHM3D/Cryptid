@@ -20,8 +20,8 @@ import time
 from cryptography.exceptions import InvalidTag
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QRectF, QSettings, QSize, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import (
-    QAccessible, QAccessibleEvent, QActionGroup, QClipboard, QColor, QDesktopServices, QKeySequence, QPainter, QPen,
-    QTextCursor,
+    QAccessible, QAccessibleEvent, QActionGroup, QClipboard, QColor, QDesktopServices, QGuiApplication, QIcon,
+    QKeySequence, QPainter, QPen, QTextCursor,
 )
 from PySide6.QtWidgets import (
     QApplication, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QListWidgetItem, QMenu,
@@ -34,6 +34,9 @@ from cryptid_core import quoted
 from cryptid_ui import clean_text
 
 APP_NAME = "Cryptid"
+# Next to this file, or where the built program unpacks its data. The .ico has every small size drawn on its own.
+LOGO = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))),
+                    "cryptid.ico" if sys.platform.startswith("win") else "cryptid.png")
 TRASH_NAME = "Recycle Bin" if sys.platform.startswith("win") else "Trash"
 
 THEMES = (("dark", "Dark"), ("light", "Light"), ("system", "Follow the system"))
@@ -2492,10 +2495,28 @@ def _selftest() -> int:
         shutil.rmtree(d, ignore_errors=True)
 
 
+def _set_logo():
+    """The logo in the title bar, the taskbar and Alt+Tab, for every window. Never a reason not to start."""
+    if sys.platform.startswith("win"):
+        # Run with Python, the taskbar shows the icon of Python unless the app has a name of its own. The built .exe
+        # has its icon already, and with a name its window would not join the button of a pinned shortcut, which has none.
+        if not getattr(sys, "frozen", False):
+            try:
+                import ctypes
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Cryptid.Cryptid")
+            except (ImportError, AttributeError, OSError):
+                pass
+    else:           # how Linux desktops match a window with its cryptid.desktop, if there is one
+        QGuiApplication.setDesktopFileName("cryptid")
+    if os.path.isfile(LOGO):
+        QApplication.setWindowIcon(QIcon(LOGO))
+
+
 def main():
     if "--selftest" in sys.argv:
         sys.exit(_selftest())
     app = QApplication(sys.argv)
+    _set_logo()             # before the window: the taskbar reads it when the window appears
     win = MainWindow()
     win.show()
     if sys.argv[1:]:        # e.g. "Open with": added right away, and what cannot be added is explained

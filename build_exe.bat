@@ -35,12 +35,14 @@ mkdir "%NEW%" || goto :fail
 set "BUILD=%NEW%"
 mkdir "%BUILD%\src" || goto :fail
 copy "%~dp0cryptid_*.py" "%BUILD%\src\" >nul || goto :fail
+copy "%~dp0cryptid.ico" "%BUILD%\src\" >nul || goto :fail
 cd /d "%BUILD%\src" || goto :fail
 rem send2trash is only used on Linux, but an older environment can still have it.
 "%PY%" -I -m PyInstaller --noconfirm --clean --windowed --name Cryptid ^
     --distpath "%~dp0dist" --workpath "%BUILD%\work" --specpath "%BUILD%" ^
     --collect-all argon2 --collect-all _argon2_cffi_bindings ^
     --exclude-module send2trash ^
+    --icon "%BUILD%\src\cryptid.ico" --add-data "%BUILD%\src\cryptid.ico;." ^
     cryptid_gui.py
 if errorlevel 1 goto :fail
 

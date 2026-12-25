@@ -16,12 +16,12 @@ unset "${!PYTHON@}"
 build=$(mktemp -d "${TMPDIR:-/tmp}/cryptid-build-XXXXXXXXXX")
 trap 'echo "The build used this temporary folder, which you can delete now:  $build"' EXIT
 mkdir "$build/src"
-cp cryptid_*.py "$build/src/"
+cp cryptid_*.py cryptid.png "$build/src/"
 cd "$build/src"
 "$project/.venv/bin/python" -I -m PyInstaller --noconfirm --clean --windowed --name Cryptid \
     --distpath "$project/dist" --workpath "$build/work" --specpath "$build" \
     --collect-all argon2 --collect-all _argon2_cffi_bindings \
-    --collect-all send2trash cryptid_gui.py
+    --collect-all send2trash --add-data "$build/src/cryptid.png:." cryptid_gui.py
 echo
 echo "Done. Run:  dist/Cryptid/Cryptid"
 echo "To share it, copy the whole dist/Cryptid folder."

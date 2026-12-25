@@ -16,6 +16,8 @@ AES-256-GCM + Argon2id, optional key file as a second factor. Python + PySide6, 
 
 The scripts install exact versions and check every download against the hashes in `requirements*.txt`. After updating Cryptid, run `requirements.bat` or `requirements.sh` again.
 
+The logo is in `cryptid.png` and `cryptid.ico`: replace both to use another one, and build the program again if you use the built one.
+
 ## What it does
 
 - **Encrypt / Decrypt / Verify.** Verify reads a file completely and writes nothing: use it on the uploaded copy before you delete an original.
