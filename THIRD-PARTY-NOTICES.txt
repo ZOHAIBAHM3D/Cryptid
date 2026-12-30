@@ -1,0 +1,233 @@
+THIRD-PARTY NOTICES
+What the installed Cryptid contains that was made by others, and its licences.
+
+The texts of the licences are in the "licenses" folder, next to the program, each in the folder of its name. If you are
+reading this in the source code of Cryptid, that folder only has the two texts that are not in the packages themselves:
+the rest are copied from them when the installer is built.
+
+----------------------------------------------------------------------------------------------------
+Qt and PySide6 (Qt for Python)
+----------------------------------------------------------------------------------------------------
+
+Cryptid uses Qt 6.11.2 and PySide6 6.11.2, with Shiboken6 6.11.2, which is part of it, under the GNU Lesser General
+Public License, version 3 (LGPL-3.0). They are covered by that licence, which adds to the GNU General Public License,
+version 3 (GPL-3.0). Both texts are in "licenses\Qt and PySide6".
+
+  Qt:                    Copyright (C) The Qt Company Ltd. and other contributors.
+  PySide6 and Shiboken6: Copyright (C) The Qt Company Ltd. and other contributors.
+
+They are not part of Cryptid.exe. They are separate files, as their makers publish them and without any change:
+
+  _internal\PySide6      Qt6Core.dll, Qt6Gui.dll, Qt6Network.dll, Qt6Svg.dll, Qt6Widgets.dll, the plugins of Qt, and
+                         PySide6 (pyside6.abi3.dll and the .pyd files)
+  _internal\shiboken6    Shiboken6
+
+You can replace them with your own version of the same libraries, changed or not, as long as it is compatible with this
+one: close Cryptid, put your files in place of those, and open it again. Cryptid does not check them. Nothing in the
+terms of Cryptid stops anybody from changing these libraries for their own use, or from reverse engineering Cryptid to
+fix problems in those changes.
+
+The complete source code of these versions can be downloaded, at no cost, from the servers of The Qt Company:
+
+  Qt 6.11.2              https://download.qt.io/official_releases/qt/6.11/6.11.2/single/
+                         qt-everywhere-src-6.11.2.tar.xz or qt-everywhere-src-6.11.2.zip
+  PySide6 6.11.2         https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.2-src/
+                         pyside-setup-everywhere-src-6.11.2.tar.xz or pyside-setup-everywhere-src-6.11.2.zip
+
+Qt contains code of others, with licences of their own. The list, with the texts, is at
+https://doc.qt.io/qt-6/licenses-used-in-qt.html and in the source code of Qt.
+
+----------------------------------------------------------------------------------------------------
+Python
+----------------------------------------------------------------------------------------------------
+
+Copyright (c) 2001 Python Software Foundation. All rights reserved. Python Software Foundation License: see
+"licenses\Python\LICENSE.txt", which also has the licences of bzip2 (in _bz2.pyd), libffi (libffi-8.dll), Zstandard
+(in _zstd.pyd) and OpenSSL, and the conditions for the code of Microsoft that is inside.
+
+Python contains more code of others. The list, with the texts, is in "licenses\Python\license.html", a page of the
+documentation of Python that any browser opens, also without Internet. It includes libmpdec (in _decimal.pyd) and
+mimalloc (in python314.dll). These three are not in that page:
+
+zlib-ng, inside the main library of Python (python314.dll):
+
+(C) 1995-2024 Jean-loup Gailly and Mark Adler
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+
+HACL*, inside the main library of Python too. MIT License:
+
+Copyright (c) 2016-2022 INRIA, CMU and Microsoft Corporation
+Copyright (c) 2022-2023 HACL* Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+XZ Utils (liblzma), in _lzma.pyd: https://tukaani.org/xz/
+
+----------------------------------------------------------------------------------------------------
+OpenSSL
+----------------------------------------------------------------------------------------------------
+
+Copyright (c) The OpenSSL Project Authors. Apache License 2.0: see "licenses\cryptography\LICENSE.APACHE".
+There are two: libcrypto-3.dll and libssl-3.dll, which come with Python, and the one inside the library of cryptography.
+https://www.openssl.org
+
+----------------------------------------------------------------------------------------------------
+cryptography
+----------------------------------------------------------------------------------------------------
+
+Copyright (c) Individual contributors. Apache License 2.0 or BSD 3-Clause, at your choice: see "licenses\cryptography".
+It contains libraries written in Rust. Their names, versions and licences are in the "sboms" folder of
+"_internal\cryptography-VERSION.dist-info".
+
+----------------------------------------------------------------------------------------------------
+argon2-cffi, argon2-cffi-bindings and Argon2
+----------------------------------------------------------------------------------------------------
+
+argon2-cffi:           Copyright (c) Hynek Schlawack and the argon2-cffi contributors. MIT License.
+argon2-cffi-bindings:  Copyright (c) Hynek Schlawack and the argon2-cffi-bindings contributors. MIT License.
+See "licenses\argon2-cffi" and "licenses\argon2-cffi-bindings".
+
+They contain Argon2, by Daniel Dinu, Dmitry Khovratovich, Jean-Philippe Aumasson, Samuel Neves and Thomas Pornin, under
+CC0 1.0: https://github.com/P-H-C/phc-winner-argon2
+
+----------------------------------------------------------------------------------------------------
+zstandard and Zstandard
+----------------------------------------------------------------------------------------------------
+
+zstandard, the package for Python: Copyright (c) Gregory Szorc. BSD 3-Clause License: see "licenses\zstandard".
+
+It contains Zstandard (zstd), https://github.com/facebook/zstd:
+
+BSD License
+
+For Zstandard software
+
+Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+ * Neither the name Facebook, nor Meta, nor the names of its contributors may
+   be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+----------------------------------------------------------------------------------------------------
+cffi and pycparser
+----------------------------------------------------------------------------------------------------
+
+cffi:       MIT No Attribution License: see "licenses\cffi". https://cffi.readthedocs.io
+pycparser:  Copyright (c) Eli Bendersky. BSD 3-Clause License: see "licenses\pycparser". It comes with cffi, which only
+            uses it to build other packages: no part of it is in the program now.
+
+cffi has a copy of libffi of its own, in _cffi_backend:
+
+libffi - Copyright (c) 1996-2003  Red Hat, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+``Software''), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED ``AS IS'', WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL CYGNUS SOLUTIONS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------------------------------------
+PyInstaller and pyinstaller-hooks-contrib
+----------------------------------------------------------------------------------------------------
+
+Cryptid.exe is the starter of PyInstaller with the code of Cryptid. Copyright (c) PyInstaller Development Team.
+GNU General Public License, version 2 or later, with an exception that allows programs made with it to be distributed
+without its restrictions. Some small modules that both add are under the Apache License 2.0. See "licenses\pyinstaller"
+and "licenses\pyinstaller-hooks-contrib".
+
+The starter contains zlib:
+
+(C) 1995-2026 Jean-loup Gailly and Mark Adler
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+Jean-loup Gailly        Mark Adler
+jloup@gzip.org          madler@alumni.caltech.edu
+
+----------------------------------------------------------------------------------------------------
+Microsoft Visual C++ runtime
+----------------------------------------------------------------------------------------------------
+
+VCRUNTIME140.dll, VCRUNTIME140_1.dll, MSVCP140.dll, MSVCP140_1.dll and MSVCP140_2.dll. Copyright (c) Microsoft
+Corporation. They come with Python and with PySide6. See the additional conditions in "licenses\Python\LICENSE.txt".

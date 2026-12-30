@@ -1,0 +1,3 @@
+# cmd can read a .bat wrong without CRLF, and sh a .sh with it. The ZIP that GitHub makes follows this file too.
+*.bat text eol=crlf
+*.sh text eol=lf

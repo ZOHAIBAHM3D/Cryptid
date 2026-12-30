@@ -10,6 +10,29 @@ AES-256-GCM + Argon2id, optional key file as a second factor. Python + PySide6, 
 
 **There is no recovery.** If you lose the password or the key file, the data is gone.
 
+## Install on Windows
+
+Download the installer from [the latest release](https://github.com/ZOHAIBAHM3D/Cryptid/releases/latest), check it as below, and run it. It installs Cryptid only for your account, so do not run it as administrator: there is no need. 64-bit Windows 10 (1809 or later) or Windows 11.
+
+**Check the download first.** Open PowerShell from the Start menu, paste this line and press Enter (if the name of your file is different in any way, for example `Cryptid-Setup-1.0.0 (1).exe` because you downloaded it twice, change it in the line too):
+
+```
+Get-FileHash "$HOME\Downloads\Cryptid-Setup-1.0.0.exe"
+```
+
+The long code under "Hash" has to be the same as the one that GitHub shows next to the file, after `sha256:`, in the release. Capital or small letters do not matter. If it is not the same, delete the file. This shows that your download is the file of this release, not that a file is harmless, so do it only with a file from this page.
+
+**Windows will probably warn you,** because the installer is not signed, so Windows does not know who made it. The browser may warn first, or hold the download until you choose to keep it. Then a blue window can say "Windows protected your PC": if the code was the same, choose More info > Run anyway. Smart App Control, where it is turned on, may block it, and it has no "Run anyway".
+
+- **To encrypt,** right-click a file or folder and choose "Encrypt with Cryptid". On Windows 11, choose "Show more options" first, or press Shift+F10.
+- **To decrypt,** double-click the `.enc` file. If another program already opens those files, Windows keeps that one: right-click the file and choose "Decrypt with Cryptid".
+- **To update,** download the newer installer and run it. Cryptid never looks for updates.
+- **To uninstall,** Settings > Apps. Your files stay, and so do the settings, which include the folders you last chose to save to and where your key file is, but never passwords. They are in the registry key `HKEY_CURRENT_USER\Software\Cryptid`, which you can delete. Windows and Qt can also remember the last folders used in the windows to choose a file.
+
+What the installer contains from others is in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), and their licences are in the `licenses` folder next to the installed program.
+
+To build the installer yourself: `build_installer.bat`. It needs Python 3.14 and [Inno Setup 7](https://jrsoftware.org/isinfo.php), and leaves it in `dist`.
+
 ## Run
 
 64-bit Python 3.10 to 3.14. An up-to-date one, with its security updates, is recommended.
@@ -17,6 +40,10 @@ AES-256-GCM + Argon2id, optional key file as a second factor. Python + PySide6, 
 **Windows:** `requirements.bat` once, then `run_cryptid.bat`. `build_exe.bat` builds `dist\Cryptid\Cryptid.exe`.
 
 **Linux:** `bash requirements.sh` once, then `.venv/bin/python cryptid_gui.py`. `bash build_linux.sh` builds a standalone program in `dist/Cryptid`.
+
+**With files:** `dist\Cryptid\Cryptid.exe --encrypt PATH...` on Windows, once it is built, or `.venv/bin/python cryptid_gui.py --encrypt PATH...` on Linux, opens the window with them in the list; `--decrypt` does the same to open encrypted ones. Without either, the mode is Decrypt if all of them are encrypted files, and Encrypt otherwise. You set the rest, and nothing starts until you press the button. If a Cryptid window that can take them is already open, they go to that one.
+
+`--version` says which version it is, also in the command line. The window shows it when the pointer rests on the logo.
 
 The scripts install exact versions and check every download against the hashes in `requirements*.txt`. After updating Cryptid, run `requirements.bat` or `requirements.sh` again.
 

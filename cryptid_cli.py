@@ -365,6 +365,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="cryptid_cli.py", description="Encrypt, decrypt and verify Cryptid files without the window.",
         epilog="Password: asked for at the terminal, or read from CRYPTID_PASSWORD or --password-file. "
                "There is no recovery: without the password (and the key file, if one was used) the data is gone.")
+    p.add_argument("--version", action="version", version=f"Cryptid {core.APP_VERSION}")
     sub = p.add_subparsers(dest="command", required=True)
 
     def common(sp, keyfile_help):

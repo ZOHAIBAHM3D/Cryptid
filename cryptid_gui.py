@@ -1,10 +1,11 @@
 """
 Cryptid - desktop app to encrypt / decrypt files and folders before they are uploaded or shared.
 
-Run:   python cryptid_gui.py
+Run:   python cryptid_gui.py [--encrypt | --decrypt] [PATH...]
 Build: build_exe.bat   (creates dist\\Cryptid\\Cryptid.exe)
 
-The look (colours, icons, widgets) lives in cryptid_ui.py; here is what the window does.
+The look (colours, icons, widgets) lives in cryptid_ui.py, and how several launches end in one window in
+cryptid_handover.py; here is what the window does.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import struct
 import sys
 import threading
 import time
+from typing import NamedTuple
 
 from cryptography.exceptions import InvalidTag
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QRectF, QSettings, QSize, Qt, QThread, QTimer, QUrl, Signal
@@ -29,6 +31,7 @@ from PySide6.QtWidgets import (
 )
 
 import cryptid_core as core
+import cryptid_handover as handover
 import cryptid_ui as ui
 from cryptid_core import quoted
 from cryptid_ui import clean_text
@@ -38,6 +41,7 @@ APP_NAME = "Cryptid"
 LOGO = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))),
                     "cryptid.ico" if sys.platform.startswith("win") else "cryptid.png")
 TRASH_NAME = "Recycle Bin" if sys.platform.startswith("win") else "Trash"
+OPEN_MUTEX = "Cryptid.Open"     # installer.iss looks for this name: change it in both, or in none
 
 THEMES = (("dark", "Dark"), ("light", "Light"), ("system", "Follow the system"))
 
@@ -50,6 +54,10 @@ LEVEL_TEXTS = {
 LEVEL_NOTE = ("Times are for a recent computer; a whole folder waits only once. All three use the same AES-256 "
               "encryption: the level is how hard it is to guess your password. A long password matters more.")
 STRONG_BITS, FULL_BITS = 70, 80     # from here on a password is "Strong", and the meter is full
+# Why something is not added, when the other mode is the one for it.
+_ENCRYPTED, _NOT_OURS = "already encrypted", "not an encrypted file from this app"
+_NONE_INSIDE = "no encrypted file from this app inside"
+_NOT_SHOWN = "something not shown here, as it could be a password"     # instead of what was typed
 
 
 def _name(path: str) -> str:
@@ -85,7 +93,7 @@ def _why_not(path: str) -> str:
         core.read_magic(path)
     except OSError:
         return "could not be read"
-    return "not an encrypted file from this app"
+    return _NOT_OURS
 
 
 def _count(n: int, noun: str = "item") -> str:
@@ -920,6 +928,7 @@ class MainWindow(QWidget):
         self.last_output_dir = ""
         self._closing = False        # the person asked to quit: close as soon as the worker has ended
         self._must_see = False       # the last job left something to read before the window closes
+        self._not_opened = "", []    # what the window says of what it was opened with and did not add, and what that was
         self._pw_choices = PASSWORD_CHOICES  # what was chosen the last time in "Create a password"
         self._generated_pw = ""      # the password that was made there, until the fields are cleared
         self._generated_saved = False   # the user confirmed having saved it
@@ -958,7 +967,10 @@ class MainWindow(QWidget):
     def _build_header(self) -> QHBoxLayout:
         names = QVBoxLayout()
         names.setSpacing(0)
-        names.addWidget(ui.Text(APP_NAME, "title"))
+        mark, name = ui.Shield(36), ui.Text(APP_NAME, "title")
+        for w in (mark, name):
+            w.setToolTip(f"{APP_NAME} {core.APP_VERSION}")
+        names.addWidget(name)
         names.addWidget(ui.Text("Encrypt before you upload or share.", "muted"))
         self.mode_sel = ui.SegmentedControl()
         self.mode_sel.changed.connect(self._mode_picked)
@@ -976,7 +988,7 @@ class MainWindow(QWidget):
         self._show_theme()
         head = QHBoxLayout()
         head.setSpacing(12)
-        head.addWidget(ui.Shield(36))
+        head.addWidget(mark)
         head.addLayout(names)
         head.addStretch(1)
         head.addWidget(self.mode_sel)
@@ -1612,17 +1624,19 @@ class MainWindow(QWidget):
         if path:
             self.add_paths([path])
 
-    def add_paths(self, paths: list, others=()):
-        """`others`: what came with them and is not a file on this computer."""
+    def add_paths(self, paths: list, others=(), keep_mode: bool = False) -> list:
+        """`others`: what came with them and is not a file on this computer. `keep_mode`: the mode was asked for, so it
+        stays also if they are encrypted already. Returns what was not added: (path, why) of each."""
         if self.worker is not None:
-            return
+            return []
         paths = [os.path.normpath(p if os.path.isabs(p) else os.path.join(os.getcwd(), p)) for p in paths if p]
-        if (self.mode == "encrypt" and not self.jobs and paths
+        if (self.mode == "encrypt" and not keep_mode and not self.jobs and paths
                 and all(core.is_encv_file(p) for p in paths)):
             self.set_mode("decrypt")
             self.flash("Those files are already encrypted, so I switched to Decrypt.", "muted")
         known = {_key(j.path): j for j in self.jobs}        # the last row of each
-        added = left_out = waiting = 0
+        added = waiting = 0
+        left_out = []
         seen = set()            # a folder and one below it can come together: each thing counts once
 
         def again(path: str) -> bool:
@@ -1650,9 +1664,8 @@ class MainWindow(QWidget):
             added += 1
 
         def leave_out(path: str, why: str):
-            nonlocal left_out
             if not again(path):
-                left_out += 1
+                left_out.append((path, why))
                 self.append_log(f"Not added ({why}): {quoted(path)}")
 
         for other in others:
@@ -1660,7 +1673,7 @@ class MainWindow(QWidget):
         for p in paths:
             if core.is_encv_file(p):
                 if self.mode == "encrypt":
-                    leave_out(p, "already encrypted")
+                    leave_out(p, _ENCRYPTED)
                 else:
                     take(p, "enc")
             elif self.mode == "encrypt" and (os.path.isdir(p) or os.path.isfile(p)):
@@ -1675,17 +1688,72 @@ class MainWindow(QWidget):
                 for bad in unreadable:
                     leave_out(bad, "could not be read")
                 if not (found or links or unreadable):
-                    leave_out(p, "no encrypted file from this app inside")
+                    leave_out(p, _NONE_INSIDE)
             else:
                 leave_out(p, _why_not(p))
         if added:
             self.banner.hide()       # how the last job ended says nothing about the new items
         self.refresh_queue()
-        said = [f"{_count(left_out)} not added"] if left_out else []
+        said = [f"{_count(len(left_out))} not added"] if left_out else []
         if waiting:
             said.append(f"{_count(waiting)} already in the list")
         if said:
             self.flash(", ".join(said) + " (see Details).", "muted")
+        return left_out
+
+    # -- opened with something --
+    def can_take(self, mode: str) -> bool:
+        """Whether another launch can leave its files here, without taking anything from the person: neither the list,
+        nor what was typed or chosen, nor a start that is waiting."""
+        if (self.worker is not None or self._closing or self._start_then or not self.isVisible()
+                or QApplication.activeModalWidget() is not None):
+            return False
+        # Nobody has looked at these files yet: their originals must not end up among the ones that will be removed. That
+        # choice is still there when the mode changes.
+        if "encrypt" in (mode, self.mode) and self.cmb_after.currentData() != "keep":
+            return False
+        if self._must_see and self.banner.isVisible():      # adding something would hide it
+            return False
+        # A change of mode forgets the password, the list, how the last job ended, and these two choices of Decrypt.
+        return mode == self.mode or not (
+            self.jobs or self.pw1.text() or self.pw2.text() or self.banner.isVisible()
+            or self.chk_salvage.isChecked() or self.mode != "encrypt" and self.cmb_over.currentData() != "rename")
+
+    def take(self, mode: str, paths: list):
+        """What another launch left here. See cryptid_handover."""
+        self.open_with(mode, paths)
+        if not self.isActiveWindow():
+            self.setWindowState(self.windowState() & ~Qt.WindowState.WindowMinimized)
+            self.raise_()
+            self.activateWindow()
+
+    def open_with(self, mode: str, paths: list, wrong=()):
+        """The files the window was opened for, in the mode that was asked for. It is the same as dropping them on it:
+        the person sets the rest and starts. `wrong`: (what, why) of what was not even a file."""
+        text, before = self._not_opened
+        if text != self.status._full:           # it says something else by now
+            before = []
+        if mode and mode != self.mode:
+            self.set_mode(mode)
+        for what, why in wrong:
+            self.append_log(f"Not added ({why}): {quoted(what)}")
+        # File Explorer opens the files of one selection one by one: what it says is about all of them, each one once.
+        known = set(before)
+        out = [*before, *wrong, *(each for each in self.add_paths(paths, keep_mode=True) if each not in known)]
+        if out:
+            self.flash(self._why_not_opened(out), "warn")
+            self._not_opened = self.status._full, out
+
+    def _why_not_opened(self, out: list) -> str:
+        (what, why), same = out[0], len({why for _what, why in out}) == 1
+        if len(out) == 1:
+            said, them = f"{quoted(_short(_name(what), 60))} was not added: {why}.", "it"
+        else:
+            said, them = f"{_count(len(out))} were not added{f': {why}' if same else ''} (see Details).", "them"
+        other = {_ENCRYPTED: "decrypt", _NOT_OURS: "encrypt", _NONE_INSIDE: "encrypt"}.get(why) if same else None
+        if other and not self.jobs:             # with something in the list, the change of mode would clear it
+            said += f" To {other} {them}, switch to {MODES[other][0]} and add {them} again."
+        return said
 
     def _add_job(self, path: str, kind: str):
         row = ui.FileRow(_name(path), _first_info(path, kind), kind, path)
@@ -2512,16 +2580,105 @@ def _set_logo():
         QApplication.setWindowIcon(QIcon(LOGO))
 
 
+def _tell_setup():
+    """While this mutex exists, the installer and the uninstaller know that Cryptid is open, and ask to close it: it
+    could be removing an original. Windows lets go of it when the process ends, however it ends. Never a reason not to
+    start."""
+    if sys.platform.startswith("win"):
+        try:
+            import ctypes
+            ctypes.windll.kernel32.CreateMutexW(None, False, OPEN_MUTEX)
+        except (ImportError, AttributeError, OSError):
+            pass
+
+
+class Launch(NamedTuple):
+    """What the command line asks for."""
+    mode: str           # "encrypt", "decrypt" or, to open in the one of the last time, ""
+    paths: list
+    wrong: list         # (what, why) of what is neither an option nor a path
+    only: str           # "--selftest" or "--version": no window
+
+
+def read_command_line(args: list) -> Launch:
+    """Which files to open, and in which mode. There is nothing else to ask for here: no way to start, to give a
+    password or to change a setting. What is wrong is told in the window, and never a reason not to open it."""
+    mode, paths, wrong, only, options, unknown = "", [], [], "", True, False
+    for arg in args:
+        if options and arg == "--":
+            options = False
+        elif options and arg in ("--selftest", "--version"):
+            only = only or arg
+        elif options and arg in ("--encrypt", "--decrypt"):
+            if mode and mode != arg[2:]:
+                wrong.append((arg, f"the mode is already --{mode}"))
+            mode = mode or arg[2:]
+        elif options and arg.startswith("-") and not os.path.lexists(arg):
+            wrong.append((_NOT_SHOWN, "not an option of Cryptid"))         # -phunter2 is a password too
+            unknown = True
+        elif arg:
+            path = _full_path(arg)
+            if unknown and not os.path.lexists(path):
+                continue        # it could be the value of that option, or part of it: a password can have spaces
+            if path:
+                paths.append(path)
+            else:
+                wrong.append((arg, "it does not exist"))
+    if paths and not mode:
+        mode = "decrypt" if all(core.is_encv_file(p) for p in paths) else "encrypt"
+    return Launch(mode, paths, wrong, only)
+
+
+def _full_path(arg: str) -> str:
+    """The whole path, or "" if there is no way to know it."""
+    if sys.platform.startswith("win") and arg.endswith('"'):
+        arg = arg[:-1] + "\\"       # File Explorer writes the root of a drive as "D:\", and Windows reads \" as a quote
+    try:
+        # Before Python 3.13, isabs says yes to \folder\a.txt, which is in the drive of the current folder.
+        whole = os.path.isabs(arg) and (os.path.splitdrive(arg)[0] or not sys.platform.startswith("win"))
+        path = os.path.normpath(arg if whole else os.path.join(os.getcwd(), arg))
+        return path if os.path.isabs(path) else os.path.abspath(path)       # D:name, in the current folder of D:
+    except (OSError, ValueError):
+        return ""
+
+
+def _print_version():
+    said = f"{APP_NAME} {core.APP_VERSION}"
+    if sys.stdout is not None:
+        print(said)
+    elif sys.platform.startswith("win"):        # a program with windows has no output of its own: the terminal's, if any
+        try:
+            import ctypes
+            if ctypes.windll.kernel32.AttachConsole(-1):
+                with open("CONOUT$", "w", encoding="ascii") as terminal:
+                    terminal.write(f"{said}\n")
+        except (ImportError, AttributeError, OSError):
+            pass
+
+
 def main():
-    if "--selftest" in sys.argv:
+    launch = read_command_line(sys.argv[1:])
+    if launch.only == "--selftest":
         sys.exit(_selftest())
-    app = QApplication(sys.argv)
+    if launch.only == "--version":
+        _print_version()
+        sys.exit(0)
+    app = QApplication(sys.argv[:1])        # without the rest: Qt has options of its own, which are not for a file name
+    # Only the mode and the paths can go to a window that is open, so what is wrong needs one here.
+    taken, place = handover.arrive(launch.mode, launch.paths if not launch.wrong else [])
+    if taken:
+        sys.exit(0)
+    _tell_setup()
     _set_logo()             # before the window: the taskbar reads it when the window appears
     win = MainWindow()
     win.show()
-    if sys.argv[1:]:        # e.g. "Open with": added right away, and what cannot be added is explained
-        win.add_paths(sys.argv[1:])
-    sys.exit(app.exec())
+    win.open_with(*launch[:3])
+    if place is not None:
+        place.serve(win)
+    code = app.exec()
+    if place is not None:
+        place.close()
+    sys.exit(code)
 
 
 if __name__ == "__main__":

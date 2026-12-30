@@ -142,6 +142,10 @@ else:
         TRASH_AVAILABLE = False
 
 
+# The version of the app. It has nothing to do with the one of the format (FORMAT_VERSION). Keep it as a literal, on a
+# line of its own, so that other programs can read it as text.
+APP_VERSION = "1.0.0"
+
 # -- Format constants (must match the original scripts) ------------------------
 KDF_ARGON2ID = 1
 KDF_ARGON2ID_KEYFILE = 2   # same Argon2id, then mixed with a key file (Cryptid only; the old scripts refuse it)
@@ -3312,7 +3316,9 @@ class _Extractor:
         remaining = m.size
         try:
             with os.fdopen(fd, "wb") as out:
-                src = tar.extractfile(m)
+                # tarfile's own reader asks for as much as Python reads by default, 128 KB since 3.14, and a read that
+                # hits the damage loses all that it had asked for.
+                src = io.BufferedReader(tar.extractfile(m).detach(), _SALVAGE_STEP)
                 step = _SALVAGE_STEP if self.keep_partial else _READ_STEP
                 while remaining > 0:
                     self.hooks.check()
