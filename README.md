@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="banner.png" alt="Cryptid: a horned serpent coiled like a padlock around a document" width="800">
+</p>
+
 # Cryptid
 
 Desktop app to encrypt and decrypt files and folders before uploading them to the cloud.
